@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Exclude generated Trivy security reports from secret scanning"
+paths = [
+    '''(^|/)trivy-report\.json$''',
+    '''(^|/)trivy-v3-report\.json$''',
+    '''(^|/)trivy-v4-secrets\.json$'''
+]
