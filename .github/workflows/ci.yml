@@ -36,3 +36,8 @@ jobs:
       - name: Run Bandit Security Scan
         run: |
           bandit -r backend/app -f txt
+
+      - name: Run pip-audit Dependency Security Scan
+        run: |
+          pip-audit -r backend/requirements.txt
+          pip-audit -r backend/requirements-dev.txt
