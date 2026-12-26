@@ -48,3 +48,17 @@ jobs:
         run: |
           pip-audit -r backend/requirements.txt
           pip-audit -r backend/requirements-dev.txt
+
+      - name: Build Docker Image
+        run: |
+          docker build -t dubai-smartserve:${{ github.sha }} ./backend
+
+      - name: Run Trivy Container Security Scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: dubai-smartserve:${{ github.sha }}
+          format: table
+          exit-code: '0'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'HIGH,CRITICAL'
