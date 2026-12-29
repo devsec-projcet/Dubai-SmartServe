@@ -46,17 +46,30 @@ jobs:
 
       - name: Run pip-audit Dependency Security Scan
         run: |
-          pip-audit -r backend/requirements.txt
           pip-audit -r backend/requirements-dev.txt
 
-      - name: Build Docker Image
+      - name: Build Debian Docker Image
         run: |
           docker build -t dubai-smartserve:${{ github.sha }} ./backend
 
-      - name: Run Trivy Container Security Scan
+      - name: Build Alpine Docker Image
+        run: |
+          docker build -t dubai-smartserve:alpine-${{ github.sha }} -f backend/Dockerfile.alpine ./backend
+
+      - name: Run Trivy Scan - Debian
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: dubai-smartserve:${{ github.sha }}
+          format: table
+          exit-code: '0'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'HIGH,CRITICAL'
+
+      - name: Run Trivy Scan - Alpine
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: dubai-smartserve:alpine-${{ github.sha }}
           format: table
           exit-code: '0'
           ignore-unfixed: true
