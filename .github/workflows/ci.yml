@@ -11,7 +11,7 @@ on:
 
 jobs:
   test:
-    name: Run Python Tests
+    name: Run Python Tests and Security Scans
     runs-on: ubuntu-latest
 
     steps:
@@ -48,6 +48,9 @@ jobs:
         run: |
           pip-audit -r backend/requirements-dev.txt
 
+      - name: Prepare security reports directory
+        run: mkdir -p security-reports
+
       - name: Build Debian Docker Image
         run: |
           docker build -t dubai-smartserve:${{ github.sha }} ./backend
@@ -60,7 +63,8 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: dubai-smartserve:${{ github.sha }}
-          format: table
+          format: json
+          output: security-reports/trivy-debian.json
           exit-code: '0'
           ignore-unfixed: true
           vuln-type: 'os,library'
@@ -70,8 +74,18 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: dubai-smartserve:alpine-${{ github.sha }}
-          format: table
+          format: json
+          output: security-reports/trivy-alpine.json
           exit-code: '0'
           ignore-unfixed: true
           vuln-type: 'os,library'
           severity: 'HIGH,CRITICAL'
+
+      - name: Upload security scan reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dubai-smartserve-security-reports
+          path: security-reports/
+          if-no-files-found: warn
+          retention-days: 30

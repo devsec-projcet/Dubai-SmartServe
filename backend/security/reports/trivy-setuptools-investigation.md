@@ -68,8 +68,9 @@ The investigation did not find this source file in the image's
 The vendored pkg_resources module is present, but the investigated
 source file does not contain a PackageIndex reference.
 
-Therefore, the finding is assessed as a likely SBOM inventory
-false positive for CVE-2025-47273 in this image.
+The finding is suspected to originate from pip's bundled SBOM
+inventory. This is not a confirmed false positive. The finding
+remains unresolved and unsuppressed pending further validation.
 
 ## 6. Limitations
 
@@ -82,7 +83,7 @@ false positive for CVE-2025-47273 in this image.
 
 ## 7. Decision
 
-- Record the finding as likely false positive, pending final validation.
+- Record the finding as a suspected SBOM inventory issue, not a confirmed false positive.
 - Do not silently suppress the finding.
 - Do not add a blanket exception for pip's bundled SBOM.
 - Preserve the original Trivy scan report.
@@ -108,9 +109,8 @@ Results:
 The setuptools finding remains present in the unfiltered scan.
 It has not been suppressed or excluded.
 
-The finding remains classified as a likely SBOM inventory
-false positive based on the investigation evidence. This is
-an assessment, not a confirmed scanner vendor disposition.
+The finding is suspected to originate from SBOM inventory based on
+the investigation evidence, but this is not a confirmed false positive.
 
 The 53 Debian OS findings are separate remediation items
 and require independent investigation.
@@ -124,3 +124,24 @@ The image must not be described as vulnerability-free.
 
 The setuptools finding requires cautious documentation.
 The Debian OS findings require separate package-level review.
+
+## Additional Trivy JSON Investigation
+
+- Trivy identifies the package as setuptools@70.3.0.
+- Package URL: pkg:pypi/setuptools@70.3.0.
+- BOM reference matches pip's bundled SBOM entry.
+- Trivy reports the finding under the Python package scanner.
+- The standalone setuptools module and distribution metadata
+  are absent from both tested images.
+- Trivy warns that third-party SBOMs may lead to inaccurate
+  vulnerability detection.
+
+### Final Assessment
+
+Evidence strongly suggests that the finding originates from
+pip's bundled third-party SBOM inventory.
+
+This does not conclusively establish that all vulnerable
+code is absent from the image.
+
+The finding remains unresolved and is not suppressed.
