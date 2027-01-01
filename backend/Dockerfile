@@ -8,6 +8,8 @@ WORKDIR /app
 
 RUN addgroup --system appgroup && adduser --system --ingroup appgroup appuser
 
+RUN mkdir -p /app/data && chown -R appuser:appgroup /app/data
+
 COPY requirements.txt .
 
 RUN python -m pip install --no-cache-dir --upgrade pip==26.3.1 \
