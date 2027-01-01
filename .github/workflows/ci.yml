@@ -36,9 +36,15 @@ jobs:
           pip install -r backend/requirements-dev.txt
 
       - name: Run automated tests
-        run: |
-          cd backend
-          python -m pytest -v
+        working-directory: backend
+        env:
+          DB_HOST: localhost
+          DB_PORT: "5432"
+          DB_NAME: smartserve_test
+          DB_USER: smartserve_test
+          DB_PASSWORD: ci-test-only-password
+        run: python -m pytest -v
+
 
       - name: Run Bandit Security Scan
         run: |
