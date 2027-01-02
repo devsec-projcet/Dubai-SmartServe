@@ -45,3 +45,10 @@ backend/security/reports/trivy-*.json
 *.sqlite3
 *.db-wal
 *.db-shm
+
+# Local GitHub Actions runner
+/actions-runner/
+
+# Backup files
+*.v4-backup
+*.sqlite-backup
